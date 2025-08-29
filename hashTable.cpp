@@ -1,22 +1,23 @@
 #include <cstring>
 #include <iostream>
 #include <list>
+#include <utility>
 using namespace std;
 
 // Hashtable number : name (123 : john)
 
 class HashTable {
   private:
-    static const int hashGroups = 10;
+    static const int hashGroups = 100;
     list<pair<int, string>> table[hashGroups];
 
   public:
     bool isEmpty() const;
-    int hashFunction(int key);
+    int hashFunction(int key) const;
     void insertItem(int key, string value);
     void removeItem(int key);
-    string searchTable;
-    void printTable();
+    string searchTable(int key) const;
+    void printTable() const;
 };
 
 bool HashTable::isEmpty() const {
@@ -27,14 +28,14 @@ bool HashTable::isEmpty() const {
     return true;
 }
 
-int HashTable::hashFunction(int key) { return key % hashGroups; }
+int HashTable::hashFunction(int key) const { return (key * 31) % hashGroups; }
 
 void HashTable::insertItem(int key, string value) {
     int hashValue = hashFunction(key);
     auto &cell = table[hashValue];
-    auto Itr = begin(cell);
+    auto Itr = cell.begin();
     bool keyExists = false;
-    for (; Itr != end(cell); Itr++) {
+    for (; Itr != end(cell); ++Itr) {
         if (Itr->first == key) {
             keyExists = true;
             Itr->second = value;
@@ -51,9 +52,9 @@ void HashTable::insertItem(int key, string value) {
 void HashTable::removeItem(int key) {
     int hashValue = hashFunction(key);
     auto &cell = table[hashValue];
-    auto Itr = begin(cell);
+    auto Itr = cell.begin();
     bool keyExists = false;
-    for (; Itr != end(cell); Itr++) {
+    for (; Itr != end(cell); ++Itr) {
         if (Itr->first == key) {
             keyExists = true;
             Itr = cell.erase(Itr);
@@ -66,14 +67,23 @@ void HashTable::removeItem(int key) {
     return;
 }
 
-void HashTable::printTable() {
+string HashTable::searchTable(int key) const {
+    int hashValue = hashFunction(key);
+    auto &cell = table[hashValue];
+    auto Itr = cell.begin();
+    for (; Itr != end(cell); ++Itr) {
+        if (Itr->first == key) return Itr->second;
+    }
+    return "";
+}
+
+void HashTable::printTable() const {
     for (int i{}; i < hashGroups; i++) {
-        if (table[i].size() == 0) continue;
+        if (table[i].empty()) continue;
         auto Itr = table[i].begin();
-        for (; Itr != table[i].end(); Itr++) {
+        for (; Itr != table[i].end(); ++Itr) {
             cout << "Key: " << Itr->first << "Value: " << Itr->second << endl;
         }
-        return;
     }
 }
 
